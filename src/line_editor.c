@@ -63,6 +63,11 @@ int line_editor(char *buff, int *count, int size)
     case TAB:
     {
       const char *command_name = get_autocompleted_command_name(buff, count);
+      if (command_name == NULL)
+      {
+        printf("\x07");
+        break;
+      }
       int remainder = strlen(command_name) - *count;
       for (int i = 0; i < remainder; i++, (*count)++)
       {
