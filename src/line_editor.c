@@ -69,6 +69,8 @@ int line_editor(char *buff, int *count, int size)
         buff[*count] = command_name[*count];
         printf("%c", buff[*count]);
       }
+      buff[*count] = ' ';
+      (*count)++;
       printf("%c", ' ');
       break;
     }
