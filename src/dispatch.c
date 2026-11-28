@@ -8,6 +8,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <fcntl.h>
+#include <dirent.h>
 
 static void builtin_type(char **arguments);
 static void builtin_echo(char **arguments);
@@ -35,12 +36,50 @@ static int get_builtin_commands_count()
   return sizeof(builtin_commands) / sizeof(builtin_commands[0]);
 }
 
+static const char *get_executables(char *input, int *input_len)
+{
+  const char *seperator = ":";
+  const char *path = getenv("PATH");
+  char *path_cp = strdup(path);
+  char *save_ptr = NULL;
+  char *next_directory = strtok_r(path_cp, seperator, &save_ptr);
+
+  while (next_directory)
+  {
+    DIR *directory = opendir(next_directory);
+    if (directory == NULL)
+    {
+      return NULL;
+    }
+
+    struct dirent *entry;
+    while ((entry = readdir(directory)) != NULL)
+    {
+      if (strncmp(input, entry->d_name, *input_len) == 0)
+      {
+        return (const char *)entry->d_name;
+      }
+    }
+
+    closedir(directory);
+    next_directory = strtok_r(NULL, seperator, &save_ptr);
+  };
+
+  free(path_cp);
+  return NULL;
+};
+
 const char *get_autocompleted_command_name(char *input, int *input_len)
 {
+  char *command = NULL;
   for (int i = 0; i < get_builtin_commands_count(); i++)
   {
     if (strncmp(input, builtin_commands[i].name, *input_len) == 0)
       return builtin_commands[i].name;
+  }
+  if (command == NULL)
+  {
+    return get_executables(input, input_len);
   }
   return NULL;
 }
