@@ -36,7 +36,7 @@ static int get_builtin_commands_count()
   return sizeof(builtin_commands) / sizeof(builtin_commands[0]);
 }
 
-static const char *get_executables(char *input, int *input_len)
+const char *get_executables(char *input, int *input_len)
 {
   const char *seperator = ":";
   const char *path = getenv("PATH");
@@ -47,17 +47,18 @@ static const char *get_executables(char *input, int *input_len)
   while (next_directory)
   {
     DIR *directory = opendir(next_directory);
-    if (directory == NULL)
-    {
-      return NULL;
-    }
+    struct dirent *entry = {};
+    const char *directory_name = NULL;
 
-    struct dirent *entry;
+    if (directory == NULL)
+      return NULL;
+
     while ((entry = readdir(directory)) != NULL)
     {
       if (strncmp(input, entry->d_name, *input_len) == 0)
       {
-        return (const char *)entry->d_name;
+        directory_name = (const char *)entry->d_name;
+        return directory_name;
       }
     }
 
@@ -71,18 +72,62 @@ static const char *get_executables(char *input, int *input_len)
 
 const char *get_autocompleted_command_name(char *input, int *input_len)
 {
-  char *command = NULL;
   for (int i = 0; i < get_builtin_commands_count(); i++)
   {
     if (strncmp(input, builtin_commands[i].name, *input_len) == 0)
       return builtin_commands[i].name;
   }
-  if (command == NULL)
-  {
-    return get_executables(input, input_len);
-  }
   return NULL;
 }
+
+int compare_alphabetical(const void *a, const void *b)
+{
+  const char *x = *(const char **)a;
+  const char *y = *(const char **)b;
+
+  return strcmp(x, y);
+};
+
+suggestion get_autocomplete_suggestions(char *input, int *input_len)
+{
+  suggestion sg;
+  sg.max_matches = 69;
+  sg.buffer = malloc(sg.max_matches * sizeof(char *));
+  sg.count = 0;
+  const char *seperator = ":";
+  const char *path = getenv("PATH");
+  char *path_cp = strdup(path);
+  char *save_ptr = NULL;
+  char *next_directory = strtok_r(path_cp, seperator, &save_ptr); // i hate strtok, do it from scratch
+
+  while (next_directory)
+  {
+    DIR *directory = opendir(next_directory);
+    if (directory == NULL)
+    {
+      next_directory = strtok_r(NULL, seperator, &save_ptr);
+      continue;
+    }
+
+    struct dirent *entry = {};
+
+    while ((entry = readdir(directory)) != NULL)
+    {
+      if (strncmp(input, entry->d_name, *input_len) == 0)
+      {
+        sg.buffer[sg.count] = strdup(entry->d_name);
+        sg.count++;
+      }
+    }
+
+    next_directory = strtok_r(NULL, seperator, &save_ptr);
+  };
+
+  sg.buffer[sg.count] = NULL;
+  free(path_cp);
+  qsort(sg.buffer, sg.count, sizeof(char *), compare_alphabetical);
+  return sg;
+};
 
 static const struct builtin_command *get_builtin_command(char *command)
 {

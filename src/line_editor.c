@@ -39,6 +39,7 @@ void disable_raw_mode()
 int line_editor(char *buff, int *count, int size)
 {
   char c = '\0';
+  char prev_key = '\0';
 
   while (read(STDIN_FILENO, &c, 1) == 1)
   {
@@ -62,21 +63,62 @@ int line_editor(char *buff, int *count, int size)
       break;
     case TAB:
     {
-      const char *command_name = get_autocompleted_command_name(buff, count);
-      if (command_name == NULL)
+      const char *builtin_command_name = get_autocompleted_command_name(buff, count);
+      const char *executable_command_name = get_executables(buff, count);
+      suggestion sg = get_autocomplete_suggestions(buff, count);
+
+      if (prev_key != TAB && (builtin_command_name == NULL || executable_command_name == NULL))
       {
         printf("\x07");
+      }
+
+      if (builtin_command_name != NULL)
+      {
+        int remainder = strlen(builtin_command_name) - *count;
+        for (int i = 0; i < remainder; i++, (*count)++)
+        {
+          buff[*count] = builtin_command_name[*count];
+          printf("%c", buff[*count]);
+        }
+        buff[*count] = ' ';
+        (*count)++;
+        printf("%c", ' ');
+        prev_key = c;
         break;
       }
-      int remainder = strlen(command_name) - *count;
-      for (int i = 0; i < remainder; i++, (*count)++)
+
+      if (executable_command_name != NULL && sg.count <= 1)
       {
-        buff[*count] = command_name[*count];
-        printf("%c", buff[*count]);
+        int remainder = strlen(executable_command_name) - *count;
+        for (int i = 0; i < remainder; i++, (*count)++)
+        {
+          buff[*count] = executable_command_name[*count];
+          printf("%c", buff[*count]);
+        }
+        buff[*count] = ' ';
+        (*count)++;
+        printf("%c", ' ');
+        prev_key = c;
+        break;
       }
-      buff[*count] = ' ';
-      (*count)++;
-      printf("%c", ' ');
+
+      if (prev_key == TAB)
+      {
+        if (sg.buffer != NULL)
+        {
+          printf("%c", '\n');
+          for (int i = 0; sg.buffer[i] != NULL; i++)
+          {
+            if (i > 0)
+              printf("  %s", sg.buffer[i]);
+            else
+              printf("%s", sg.buffer[i]);
+          }
+          printf("\n%s%s", "$ ", buff);
+        }
+      }
+
+      prev_key = c;
       break;
     }
     default:
@@ -85,6 +127,7 @@ int line_editor(char *buff, int *count, int size)
       buff[*count] = c;
       printf("%c", c);
       (*count)++;
+      prev_key = c;
       break;
     }
   }
