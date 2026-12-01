@@ -63,8 +63,38 @@ static void dedup_suggestions(suggestion *sg)
   sg->buffer[keep] = NULL;
 };
 
+int suggestions_longest_prefix_len(suggestion sg)
+{
+  if (sg.count <= 0 || sg.buffer == NULL || sg.buffer[0] == NULL)
+    return 0;
+
+  int prefix_len = 0;
+  while (sg.buffer[0][prefix_len] != '\0')
+  {
+    prefix_len++;
+  }
+
+  for (int i = 1; i < sg.count && sg.buffer[i] != NULL; i++)
+  {
+    int j = 0;
+    while (j < prefix_len &&
+           sg.buffer[0][j] != '\0' &&
+           sg.buffer[i][j] != '\0' &&
+           sg.buffer[0][j] == sg.buffer[i][j])
+    {
+      j++;
+    }
+    prefix_len = j;
+    if (prefix_len == 0)
+      break;
+  }
+
+  return prefix_len;
+}
+
 suggestion get_autocomplete_suggestions(char *input, int *input_len)
 {
+  // TODO: make sure we are not overflowing the max matches
   suggestion sg;
   int max_matches = 69;
   sg.buffer = malloc(max_matches * sizeof(char *));

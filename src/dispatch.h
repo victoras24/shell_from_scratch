@@ -10,5 +10,6 @@ typedef struct
 int dispatch(char **arguments);
 suggestion get_autocomplete_suggestions(char *input, int *input_len);
 void free_suggestions(suggestion *sg);
+int suggestions_longest_prefix_len(suggestion sg);
 
 #endif // DISPATCH_H

@@ -101,6 +101,8 @@ int line_editor(char *buff, int *count, int size)
         }
         else
         {
+          int longest_prefix = suggestions_longest_prefix_len(sg);
+          printf("\n%d\n", longest_prefix);
           printf("\x07");
         }
         break;
