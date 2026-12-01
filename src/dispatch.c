@@ -36,51 +36,7 @@ static int get_builtin_commands_count()
   return sizeof(builtin_commands) / sizeof(builtin_commands[0]);
 }
 
-const char *get_executables(char *input, int *input_len)
-{
-  const char *seperator = ":";
-  const char *path = getenv("PATH");
-  char *path_cp = strdup(path);
-  char *save_ptr = NULL;
-  char *next_directory = strtok_r(path_cp, seperator, &save_ptr);
-
-  while (next_directory)
-  {
-    DIR *directory = opendir(next_directory);
-    struct dirent *entry = {};
-    const char *directory_name = NULL;
-
-    if (directory == NULL)
-      return NULL;
-
-    while ((entry = readdir(directory)) != NULL)
-    {
-      if (strncmp(input, entry->d_name, *input_len) == 0)
-      {
-        directory_name = (const char *)entry->d_name;
-        return directory_name;
-      }
-    }
-
-    closedir(directory);
-    next_directory = strtok_r(NULL, seperator, &save_ptr);
-  };
-
-  free(path_cp);
-  return NULL;
-};
-
-const char *get_autocompleted_command_name(char *input, int *input_len)
-{
-  for (int i = 0; i < get_builtin_commands_count(); i++)
-  {
-    if (strncmp(input, builtin_commands[i].name, *input_len) == 0)
-      return builtin_commands[i].name;
-  }
-  return NULL;
-}
-
-int compare_alphabetical(const void *a, const void *b)
+static int compare_alphabetical(const void *a, const void *b)
 {
   const char *x = *(const char **)a;
   const char *y = *(const char **)b;
@@ -88,11 +44,30 @@ int compare_alphabetical(const void *a, const void *b)
   return strcmp(x, y);
 };
 
+static void dedup_suggestions(suggestion *sg)
+{
+  int keep = 1;
+  for (int i = 1; i < sg->count; i++)
+  {
+    if (strcmp(sg->buffer[i], sg->buffer[keep - 1]) == 0)
+    {
+      free(sg->buffer[i]);
+    }
+    else
+    {
+      sg->buffer[keep] = sg->buffer[i];
+      keep++;
+    }
+  }
+  sg->count = keep;
+  sg->buffer[keep] = NULL;
+};
+
 suggestion get_autocomplete_suggestions(char *input, int *input_len)
 {
   suggestion sg;
-  sg.max_matches = 69;
-  sg.buffer = malloc(sg.max_matches * sizeof(char *));
+  int max_matches = 69;
+  sg.buffer = malloc(max_matches * sizeof(char *));
   sg.count = 0;
   const char *seperator = ":";
   const char *path = getenv("PATH");
@@ -121,11 +96,23 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
     }
 
     next_directory = strtok_r(NULL, seperator, &save_ptr);
+    closedir(directory);
   };
 
-  sg.buffer[sg.count] = NULL;
+  for (int i = 0; i < get_builtin_commands_count(); i++)
+  {
+    if (strncmp(input, builtin_commands[i].name, *input_len) == 0)
+    {
+      sg.buffer[sg.count] = strdup(builtin_commands[i].name);
+      sg.count++;
+    }
+  }
+
   free(path_cp);
   qsort(sg.buffer, sg.count, sizeof(char *), compare_alphabetical);
+
+  if (sg.count > 0)
+    dedup_suggestions(&sg);
   return sg;
 };
 
@@ -139,6 +126,15 @@ static const struct builtin_command *get_builtin_command(char *command)
   }
   return NULL;
 }
+
+void free_suggestions(suggestion *sg)
+{
+  for (int i = 0; i < sg->count; i++)
+  {
+    free(sg->buffer[i]);
+  }
+  free(sg->buffer);
+};
 
 static char *get_executable_path(char *command)
 {

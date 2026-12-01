@@ -63,48 +63,30 @@ int line_editor(char *buff, int *count, int size)
       break;
     case TAB:
     {
-      const char *builtin_command_name = get_autocompleted_command_name(buff, count);
-      const char *executable_command_name = get_executables(buff, count);
       suggestion sg = get_autocomplete_suggestions(buff, count);
 
-      if (prev_key != TAB && (builtin_command_name == NULL || executable_command_name == NULL))
+      switch (sg.count)
+      {
+      case 0:
       {
         printf("\x07");
+        break;
       }
-
-      if (builtin_command_name != NULL)
+      case 1:
       {
-        int remainder = strlen(builtin_command_name) - *count;
+        int remainder = strlen(sg.buffer[0]) - *count;
         for (int i = 0; i < remainder; i++, (*count)++)
         {
-          buff[*count] = builtin_command_name[*count];
+          buff[*count] = sg.buffer[0][*count];
           printf("%c", buff[*count]);
         }
         buff[*count] = ' ';
         (*count)++;
         printf("%c", ' ');
-        prev_key = c;
         break;
       }
-
-      if (executable_command_name != NULL && sg.count <= 1)
-      {
-        int remainder = strlen(executable_command_name) - *count;
-        for (int i = 0; i < remainder; i++, (*count)++)
-        {
-          buff[*count] = executable_command_name[*count];
-          printf("%c", buff[*count]);
-        }
-        buff[*count] = ' ';
-        (*count)++;
-        printf("%c", ' ');
-        prev_key = c;
-        break;
-      }
-
-      if (prev_key == TAB)
-      {
-        if (sg.buffer != NULL)
+      default:
+        if (prev_key == TAB)
         {
           printf("%c", '\n');
           for (int i = 0; sg.buffer[i] != NULL; i++)
@@ -114,11 +96,17 @@ int line_editor(char *buff, int *count, int size)
             else
               printf("%s", sg.buffer[i]);
           }
+          buff[*count] = '\0';
           printf("\n%s%s", "$ ", buff);
         }
+        else
+        {
+          printf("\x07");
+        }
+        break;
       }
 
-      prev_key = c;
+      free_suggestions(&sg);
       break;
     }
     default:
@@ -127,9 +115,9 @@ int line_editor(char *buff, int *count, int size)
       buff[*count] = c;
       printf("%c", c);
       (*count)++;
-      prev_key = c;
       break;
     }
+    prev_key = c;
   }
 
   return -1;
