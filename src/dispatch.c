@@ -65,31 +65,18 @@ static void dedup_suggestions(suggestion *sg)
 
 int suggestions_longest_prefix_len(suggestion sg)
 {
-  if (sg.count <= 0 || sg.buffer == NULL || sg.buffer[0] == NULL)
+  int char_i = 0;
+  if (sg.count == 0)
     return 0;
-
-  int prefix_len = 0;
-  while (sg.buffer[0][prefix_len] != '\0')
+  // because of qsort just compare first and last match, all the between have the same prefix
+  while (sg.buffer[0][char_i] != '\0' && sg.buffer[sg.count - 1][char_i] != '\0')
   {
-    prefix_len++;
+    if (sg.buffer[0][char_i] == sg.buffer[sg.count - 1][char_i])
+      char_i++;
+    else
+      return char_i;
   }
-
-  for (int i = 1; i < sg.count && sg.buffer[i] != NULL; i++)
-  {
-    int j = 0;
-    while (j < prefix_len &&
-           sg.buffer[0][j] != '\0' &&
-           sg.buffer[i][j] != '\0' &&
-           sg.buffer[0][j] == sg.buffer[i][j])
-    {
-      j++;
-    }
-    prefix_len = j;
-    if (prefix_len == 0)
-      break;
-  }
-
-  return prefix_len;
+  return char_i;
 }
 
 suggestion get_autocomplete_suggestions(char *input, int *input_len)

@@ -101,9 +101,18 @@ int line_editor(char *buff, int *count, int size)
         }
         else
         {
-          int longest_prefix = suggestions_longest_prefix_len(sg);
-          printf("\n%d\n", longest_prefix);
-          printf("\x07");
+          int lon_pref = suggestions_longest_prefix_len(sg);
+          if (lon_pref == *count)
+            printf("\x07");
+          else
+          {
+            int remainder = lon_pref - *count;
+            for (int i = 0; i < remainder; i++, (*count)++)
+            {
+              buff[*count] = sg.buffer[0][*count];
+              printf("%c", buff[*count]);
+            }
+          }
         }
         break;
       }
