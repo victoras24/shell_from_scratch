@@ -81,7 +81,6 @@ int suggestions_longest_prefix_len(suggestion sg)
 
 suggestion get_autocomplete_suggestions(char *input, int *input_len)
 {
-  // TODO: make sure we are not overflowing the max matches
   suggestion sg;
   int max_matches = 69;
   sg.buffer = malloc(max_matches * sizeof(char *));
@@ -105,7 +104,11 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
 
     while ((entry = readdir(directory)) != NULL)
     {
-      if (strncmp(input, entry->d_name, *input_len) == 0)
+      if (sg.count == max_matches - 1)
+      {
+        sg.buffer[sg.count] = NULL;
+      }
+      else if (strncmp(input, entry->d_name, *input_len) == 0)
       {
         sg.buffer[sg.count] = strdup(entry->d_name);
         sg.count++;
@@ -118,7 +121,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
 
   for (int i = 0; i < get_builtin_commands_count(); i++)
   {
-    if (strncmp(input, builtin_commands[i].name, *input_len) == 0)
+    if (strncmp(input, builtin_commands[i].name, *input_len) == 0 && sg.count < max_matches - 1)
     {
       sg.buffer[sg.count] = strdup(builtin_commands[i].name);
       sg.count++;
@@ -130,6 +133,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
 
   if (sg.count > 0)
     dedup_suggestions(&sg);
+
   return sg;
 };
 
