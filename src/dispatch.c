@@ -16,6 +16,9 @@ static void builtin_exit(char **arguments);
 static void builtin_pwd(char **arguments);
 static void builtin_cd(char **arguments);
 
+#define BUILTIN_COMMAND_COUNT 5
+#define SEPERATOR ":"
+
 struct builtin_command
 {
   const char *name;
@@ -23,18 +26,13 @@ struct builtin_command
   int is_exit;
 };
 
-static struct builtin_command builtin_commands[] = {
+static struct builtin_command builtin_commands[BUILTIN_COMMAND_COUNT] = {
     {"type", builtin_type, 0},
     {"echo", builtin_echo, 0},
     {"exit", builtin_exit, 1},
     {"pwd", builtin_pwd, 0},
     {"cd", builtin_cd, 0},
 };
-
-static int get_builtin_commands_count()
-{
-  return sizeof(builtin_commands) / sizeof(builtin_commands[0]);
-}
 
 static int compare_alphabetical(const void *a, const void *b)
 {
@@ -85,18 +83,17 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
   int max_matches = 69;
   sg.buffer = malloc(max_matches * sizeof(char *));
   sg.count = 0;
-  const char *seperator = ":";
   const char *path = getenv("PATH");
   char *path_cp = strdup(path);
   char *save_ptr = NULL;
-  char *next_directory = strtok_r(path_cp, seperator, &save_ptr); // i hate strtok, do it from scratch
+  char *next_directory = strtok_r(path_cp, SEPERATOR, &save_ptr); // i hate strtok, do it from scratch
 
   while (next_directory)
   {
     DIR *directory = opendir(next_directory);
     if (directory == NULL)
     {
-      next_directory = strtok_r(NULL, seperator, &save_ptr);
+      next_directory = strtok_r(NULL, SEPERATOR, &save_ptr);
       continue;
     }
 
@@ -115,11 +112,11 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
       }
     }
 
-    next_directory = strtok_r(NULL, seperator, &save_ptr);
+    next_directory = strtok_r(NULL, SEPERATOR, &save_ptr);
     closedir(directory);
   };
 
-  for (int i = 0; i < get_builtin_commands_count(); i++)
+  for (int i = 0; i < BUILTIN_COMMAND_COUNT; i++)
   {
     if (strncmp(input, builtin_commands[i].name, *input_len) == 0 && sg.count < max_matches - 1)
     {
@@ -139,7 +136,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
 
 static const struct builtin_command *get_builtin_command(char *command)
 {
-  for (int i = 0; i < get_builtin_commands_count();
+  for (int i = 0; i < BUILTIN_COMMAND_COUNT;
        i++)
   {
     if (strcmp(command, builtin_commands[i].name) == 0)
@@ -159,11 +156,10 @@ void free_suggestions(suggestion *sg)
 
 static char *get_executable_path(char *command)
 {
-  const char *seperator = ":";
   const char *path = getenv("PATH");
   char *path_cp = strdup(path);
   char *save_ptr = NULL;
-  char *next_directory = strtok_r(path_cp, seperator, &save_ptr);
+  char *next_directory = strtok_r(path_cp, SEPERATOR, &save_ptr);
   char executable_directory[PATH_MAX];
 
   while (next_directory)
@@ -175,7 +171,7 @@ static char *get_executable_path(char *command)
       free(path_cp);
       return strdup(executable_directory);
     }
-    next_directory = strtok_r(NULL, seperator, &save_ptr);
+    next_directory = strtok_r(NULL, SEPERATOR, &save_ptr);
   };
 
   free(path_cp);
