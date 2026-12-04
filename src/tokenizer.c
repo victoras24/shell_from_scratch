@@ -21,16 +21,14 @@ enum symbol
 static void push_token(char *token, int *token_index, char **tokens, int *tokens_index, int *need_new_token)
 {
   token[*token_index] = '\0';
-  tokens[*tokens_index] = token;
-  (*tokens_index)++;
+  tokens[(*tokens_index)++] = token;
   *token_index = 0;
   *need_new_token = 1;
 }
 
 static void push_char(char *token, char character, int *token_index)
 {
-  token[*token_index] = character;
-  (*token_index)++;
+  token[(*token_index)++] = character;
 }
 
 static void count_words(const char *input, int *count)

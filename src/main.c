@@ -14,11 +14,11 @@ int main()
 
   while (1)
   {
-    int is_exit;
     char input[1024];
     int size = sizeof(input);
+    int is_exit = 0;
     int count = 0;
-    int line_editor_res;
+    int line_editor_res = 0;
 
     printf("$ ");
     enable_raw_mode();

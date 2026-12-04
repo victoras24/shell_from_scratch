@@ -53,8 +53,7 @@ static void dedup_suggestions(suggestion *sg)
     }
     else
     {
-      sg->buffer[keep] = sg->buffer[i];
-      keep++;
+      sg->buffer[keep++] = sg->buffer[i];
     }
   }
   sg->count = keep;
@@ -97,7 +96,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
       continue;
     }
 
-    struct dirent *entry = {};
+    struct dirent *entry = {0};
 
     while ((entry = readdir(directory)) != NULL)
     {
@@ -107,8 +106,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
       }
       else if (strncmp(input, entry->d_name, *input_len) == 0)
       {
-        sg.buffer[sg.count] = strdup(entry->d_name);
-        sg.count++;
+        sg.buffer[sg.count++] = strdup(entry->d_name);
       }
     }
 
@@ -120,8 +118,7 @@ suggestion get_autocomplete_suggestions(char *input, int *input_len)
   {
     if (strncmp(input, builtin_commands[i].name, *input_len) == 0 && sg.count < max_matches - 1)
     {
-      sg.buffer[sg.count] = strdup(builtin_commands[i].name);
-      sg.count++;
+      sg.buffer[sg.count++] = strdup(builtin_commands[i].name);
     }
   }
 
