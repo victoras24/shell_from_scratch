@@ -76,6 +76,25 @@ int suggestions_longest_prefix_len(suggestion sg)
   return char_i;
 }
 
+char *get_filename_completion(char *input, int *input_len)
+{
+  DIR *directory = opendir(".");
+  if (!directory)
+  {
+    perror("opendir");
+    return NULL;
+  }
+
+  struct dirent *entry = {0};
+
+  while ((entry = readdir(directory)) != NULL)
+  {
+    if (strncmp(input, entry->d_name, *input_len) == 0)
+      return entry->d_name;
+  }
+  return NULL;
+}
+
 suggestion get_autocomplete_suggestions(char *input, int *input_len)
 {
   suggestion sg;
