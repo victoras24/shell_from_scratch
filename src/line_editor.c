@@ -2,10 +2,9 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <errno.h>
 #include "line_editor.h"
 #include "dispatch.h"
+#include <dirent.h>
 
 #define BELL "\x07"
 
@@ -149,20 +148,23 @@ int line_editor(char *buff, int *count, int size)
       }
       else
       {
-        char *filename = get_file_completion(last_string.name);
-        if (filename == NULL)
+        file_st file_structure = get_file_completion(last_string.name);
+        if (file_structure.name == NULL)
         {
           printf(BELL);
           break;
         };
-        int remainder = strlen(filename) - last_string.len;
+        int remainder = strlen(file_structure.name) - last_string.len;
         for (int i = 0; i < remainder; i++, (*count)++)
         {
-          buff[*count] = filename[last_string.len + i];
+          buff[*count] = file_structure.name[last_string.len + i];
           printf("%c", buff[*count]);
         }
-        buff[(*count)++] = ' ';
-        printf("%c", ' ');
+        if (file_structure.type != DT_DIR)
+        {
+          buff[(*count)++] = ' ';
+          printf("%c", ' ');
+        }
         break;
       }
     }

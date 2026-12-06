@@ -7,10 +7,16 @@ typedef struct
   int count;
 } suggestion;
 
+typedef struct
+{
+  char *name;
+  int type;
+} file_st;
+
 int dispatch(char **arguments);
 suggestion get_autocomplete_suggestions(char *input, int *input_len);
 void free_suggestions(suggestion *sg);
 int suggestions_longest_prefix_len(suggestion sg);
-char *get_file_completion(char *input);
+file_st get_file_completion(char *input);
 
 #endif // DISPATCH_H

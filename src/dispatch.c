@@ -76,9 +76,9 @@ int suggestions_longest_prefix_len(suggestion sg)
   return char_i;
 }
 
-char *get_file_completion(char *input)
+file_st get_file_completion(char *input)
 {
-  char *path = NULL;
+  file_st file_structure = {0};
   char *pLastSlash = strrchr(input, '/');
   char *input_filename = pLastSlash ? pLastSlash + 1 : input;
   if (pLastSlash)
@@ -91,36 +91,48 @@ char *get_file_completion(char *input)
   if (!directory)
   {
     perror("opendir");
-    return NULL;
+    return file_structure;
   }
 
   struct dirent *entry = {0};
 
   while ((entry = readdir(directory)) != NULL)
   {
+    int entry_len = strlen(entry->d_name);
     if (strcmp(".", entry->d_name) == 0 || strcmp("..", entry->d_name) == 0)
     {
       continue;
     }
+
     if (strncmp(input_filename, entry->d_name, strlen(input_filename)) == 0)
     {
+      if (entry->d_type == DT_DIR)
+      {
+        entry->d_name[entry_len] = '/';
+        entry->d_name[entry_len + 1] = '\0';
+      }
       if (pLastSlash)
       {
-        path = input;
+        int i = 0;
+        file_structure.name = input;
+        file_structure.type = entry->d_type;
         *pLastSlash = '/'; // back to slash
-        for (int i = 0; i < (int)strlen(entry->d_name); i++)
+        for (; i < (int)strlen(entry->d_name); i++)
         {
           pLastSlash[i + 1] = entry->d_name[i];
         }
-        return path;
+        pLastSlash[i + 1] = '\0';
+        return file_structure;
       }
       else
       {
-        return entry->d_name;
+        file_structure.name = entry->d_name;
+        file_structure.type = entry->d_type;
+        return file_structure;
       }
     }
   }
-  return NULL;
+  return file_structure;
 }
 
 suggestion get_autocomplete_suggestions(char *input, int *input_len)
