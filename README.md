@@ -57,3 +57,12 @@ I'm on the autocomplete section now. Trying to understand how the terminal works
 
 <img width="802" height="690" alt="image" src="https://github.com/user-attachments/assets/ac39ce4c-ce9c-48a8-a78d-f2598cc11b94" />
 
+I have completed the redirect and command completion modules and now I'm working on the filename completion. I want to leave a note on something. The filename completion module made me think about the code architecture that I had and the flow. So i started creating state chart in excalidraw. 
+
+<img width="1063" height="573" alt="image" src="https://github.com/user-attachments/assets/5cf78210-d3f2-417a-a820-fc230218ea21" />
+
+The line editor is the module that handles switches from canonical mode to non canonical. Then we need to handle each keystroke. As you can see with backspace and return it's simple, not match needs to be done. With tab it's a bit complicated (is not, I was just overthinking). After tab you can see that I'm checking if the current string is a directory? Don't ask me why... I don't know why I though about it, maybe I read it somewhere, maybe was a reply from the prompt questions I do to gemini. At that moment I didn't thing, bro how you can know if it's a directory a half written string. Even if there was a reason to determine if that string is a directory. Another wrong assumption I did, was that we need to know if the current string is a command (builtin or executable) or an argument. Maybe is the way the filename completion challenge is structure that made me think we need to know if it's a command or an argument. If you test it in your bash or zsh, you will see that it doesn't matter, even if it's the first or the last string of prompt then it may return builtin commands, executables or filenames! It doesn't matter. So I have to go back now a refactor the code, not because it's completely wrong, I passed the challenge, it's just that it's harder to maintain that code in the future. It's simpler to handle all the arguments the same way.
+
+<img width="937" height="466" alt="image" src="https://github.com/user-attachments/assets/356f5003-fc1f-4134-b972-e12dd0f094f5" />
+
+Here is the new state chart, much simpler, straight forward! Let's remove some code xD
