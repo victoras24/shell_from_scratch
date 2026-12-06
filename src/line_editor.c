@@ -7,6 +7,8 @@
 #include "line_editor.h"
 #include "dispatch.h"
 
+#define BELL "\x07"
+
 enum action_key_ascii
 {
   ENTER = 10,
@@ -58,21 +60,6 @@ string_v2 get_last_string(char *buff, int *count)
   return string;
 }
 
-int is_directory(const char *path)
-{
-  printf("\npath: %s", path);
-  struct stat st;
-  if (stat(path, &st) != 0)
-  {
-    if (errno == ENOENT)
-    {
-      fprintf(stderr, "Not found: %s\n", path);
-      return -1;
-    }
-    return S_ISDIR(st.st_mode); // return a non zero char if it's a directory
-  }
-}
-
 int line_editor(char *buff, int *count, int size)
 {
   char c = '\0';
@@ -110,7 +97,7 @@ int line_editor(char *buff, int *count, int size)
         {
         case 0:
         {
-          printf("\x07");
+          printf(BELL);
           break;
         }
         case 1:
@@ -143,7 +130,7 @@ int line_editor(char *buff, int *count, int size)
           {
             int lon_pref = suggestions_longest_prefix_len(sg);
             if (lon_pref == *count)
-              printf("\x07");
+              printf(BELL);
             else
             {
               int remainder = lon_pref - *count;
@@ -162,7 +149,12 @@ int line_editor(char *buff, int *count, int size)
       }
       else
       {
-        char *filename = get_filename_completion(last_string.name, &last_string.len);
+        char *filename = get_file_completion(last_string.name);
+        if (filename == NULL)
+        {
+          printf(BELL);
+          break;
+        };
         int remainder = strlen(filename) - last_string.len;
         for (int i = 0; i < remainder; i++, (*count)++)
         {

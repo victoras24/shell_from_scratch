@@ -76,9 +76,18 @@ int suggestions_longest_prefix_len(suggestion sg)
   return char_i;
 }
 
-char *get_filename_completion(char *input, int *input_len)
+char *get_file_completion(char *input)
 {
-  DIR *directory = opendir(".");
+  char *path = NULL;
+  char *pLastSlash = strrchr(input, '/');
+  char *input_filename = pLastSlash ? pLastSlash + 1 : input;
+  if (pLastSlash)
+  {
+    *pLastSlash = '\0'; // now the input is just the path without the filename
+  }
+
+  DIR *directory = opendir(pLastSlash ? input : ".");
+
   if (!directory)
   {
     perror("opendir");
@@ -89,8 +98,27 @@ char *get_filename_completion(char *input, int *input_len)
 
   while ((entry = readdir(directory)) != NULL)
   {
-    if (strncmp(input, entry->d_name, *input_len) == 0)
-      return entry->d_name;
+    if (strcmp(".", entry->d_name) == 0 || strcmp("..", entry->d_name) == 0)
+    {
+      continue;
+    }
+    if (strncmp(input_filename, entry->d_name, strlen(input_filename)) == 0)
+    {
+      if (pLastSlash)
+      {
+        path = input;
+        *pLastSlash = '/'; // back to slash
+        for (int i = 0; i < (int)strlen(entry->d_name); i++)
+        {
+          pLastSlash[i + 1] = entry->d_name[i];
+        }
+        return path;
+      }
+      else
+      {
+        return entry->d_name;
+      }
+    }
   }
   return NULL;
 }
