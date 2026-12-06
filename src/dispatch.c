@@ -42,7 +42,7 @@ static int compare_alphabetical(const void *a, const void *b)
   return strcmp(x, y);
 };
 
-static void dedup_suggestions(suggestion *sg)
+static void dedup_suggestions(suggestions *sg)
 {
   int keep = 1;
   for (int i = 1; i < sg->count; i++)
@@ -60,7 +60,7 @@ static void dedup_suggestions(suggestion *sg)
   sg->buffer[keep] = NULL;
 };
 
-int suggestions_longest_prefix_len(suggestion sg)
+int suggestions_longest_prefix_len(suggestions sg)
 {
   int char_i = 0;
   if (sg.count == 0)
@@ -135,9 +135,9 @@ file_st get_file_completion(char *input)
   return file_structure;
 }
 
-suggestion get_autocomplete_suggestions(char *input, int *input_len)
+suggestions get_autocomplete_suggestions(char *input, int *input_len)
 {
-  suggestion sg;
+  suggestions sg;
   int max_matches = 69;
   sg.buffer = malloc(max_matches * sizeof(char *));
   sg.count = 0;
@@ -201,7 +201,7 @@ static const struct builtin_command *get_builtin_command(char *command)
   return NULL;
 }
 
-void free_suggestions(suggestion *sg)
+void free_suggestions(suggestions *sg)
 {
   for (int i = 0; i < sg->count; i++)
   {

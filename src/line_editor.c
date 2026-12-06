@@ -90,7 +90,7 @@ int line_editor(char *buff, int *count, int size)
       if (last_string.name == NULL)
       {
 
-        suggestion sg = get_autocomplete_suggestions(buff, count);
+        suggestions sg = get_autocomplete_suggestions(buff, count);
 
         switch (sg.count)
         {

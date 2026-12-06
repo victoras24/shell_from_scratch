@@ -5,7 +5,7 @@ typedef struct
 {
   char **buffer;
   int count;
-} suggestion;
+} suggestions;
 
 typedef struct
 {
@@ -14,9 +14,9 @@ typedef struct
 } file_st;
 
 int dispatch(char **arguments);
-suggestion get_autocomplete_suggestions(char *input, int *input_len);
-void free_suggestions(suggestion *sg);
-int suggestions_longest_prefix_len(suggestion sg);
+suggestions get_autocomplete_suggestions(char *input, int *input_len);
+void free_suggestions(suggestions *sg);
+int suggestions_longest_prefix_len(suggestions sg);
 file_st get_file_completion(char *input);
 
 #endif // DISPATCH_H
