@@ -79,6 +79,9 @@ int suggestions_longest_prefix_len(suggestions sg)
 file_st get_file_completion(char *input)
 {
   file_st file_structure = {0};
+  int max_matches = 69;
+  file_structure.buffer = malloc(max_matches * sizeof(char *));
+  file_structure.count = 0;
   char *pLastSlash = strrchr(input, '/');
   char *input_filename = pLastSlash ? pLastSlash + 1 : input;
   if (pLastSlash)
@@ -122,14 +125,13 @@ file_st get_file_completion(char *input)
           pLastSlash[i + 1] = entry->d_name[i];
         }
         pLastSlash[i + 1] = '\0';
-        return file_structure;
       }
       else
       {
-        file_structure.name = entry->d_name;
+        file_structure.name = strdup(entry->d_name);
         file_structure.type = entry->d_type;
-        return file_structure;
       }
+      file_structure.buffer[file_structure.count++] = strdup(entry->d_name);
     }
   }
   return file_structure;
@@ -137,7 +139,7 @@ file_st get_file_completion(char *input)
 
 suggestions get_autocomplete_suggestions(char *input, int *input_len)
 {
-  suggestions sg;
+  suggestions sg = {0};
   int max_matches = 69;
   sg.buffer = malloc(max_matches * sizeof(char *));
   sg.count = 0;

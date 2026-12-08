@@ -5,12 +5,17 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch",
-      "type": "lldb",
+      "name": "Debug shell (LLDB)",
+      "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceRoot}/<your program>",
+      "program": "${workspaceFolder}/build/shell",
       "args": [],
-      "cwd": "${workspaceRoot}"
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "environment": [],
+      "externalConsole": true,
+      "MIMode": "lldb",
+      "preLaunchTask": "CMake: build shell"
     }
   ]
 }

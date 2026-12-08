@@ -59,7 +59,7 @@ string_v2 get_last_string(char *buff, int *count)
   return string;
 }
 
-int line_editor(char *buff, int *count, int size)
+int line_editor(char *buff, int *count, int input_size)
 {
   char c = '\0';
   char prev_key = '\0';
@@ -149,27 +149,65 @@ int line_editor(char *buff, int *count, int size)
       else
       {
         file_st file_structure = get_file_completion(last_string.name);
-        if (file_structure.name == NULL)
+
+        // for (int i = 0; i < file_structure.count; i++)
+        // {
+        //   printf("\n|ITEM%d, %s|", i, file_structure.buffer[i]);
+        // }
+
+        switch (file_structure.count)
+        {
+        case 0:
         {
           printf(BELL);
           break;
-        };
-        int remainder = strlen(file_structure.name) - last_string.len;
-        for (int i = 0; i < remainder; i++, (*count)++)
-        {
-          buff[*count] = file_structure.name[last_string.len + i];
-          printf("%c", buff[*count]);
         }
-        if (file_structure.type != DT_DIR)
+        case 1:
         {
-          buff[(*count)++] = ' ';
-          printf("%c", ' ');
+          if (file_structure.name == NULL)
+          {
+            printf(BELL);
+            break;
+          };
+          int remainder = strlen(file_structure.name) - last_string.len;
+          for (int i = 0; i < remainder; i++, (*count)++)
+          {
+            buff[*count] = file_structure.name[last_string.len + i];
+            printf("%c", buff[*count]);
+          }
+          if (file_structure.type != DT_DIR)
+          {
+            buff[(*count)++] = ' ';
+            printf("%c", ' ');
+          }
+          break;
+        }
+        default:
+          if (prev_key == TAB)
+          {
+            printf("%c", '\n');
+            for (int i = 0; file_structure.buffer[i] != NULL; i++)
+            {
+              if (i > 0)
+                printf("  %s", file_structure.buffer[i]);
+              else
+                printf("%s", file_structure.buffer[i]);
+            }
+            buff[*count] = '\0';
+            printf("\n%s%s", "$ ", buff);
+            break;
+          }
+          else
+          {
+            printf(BELL);
+            break;
+          }
         }
         break;
       }
     }
     default:
-      if (*count >= (size - 1))
+      if (*count >= (input_size - 1))
         break;
       buff[(*count)++] = c;
       printf("%c", c);

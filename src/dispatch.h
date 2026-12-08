@@ -9,6 +9,8 @@ typedef struct
 
 typedef struct
 {
+  char **buffer;
+  int count;
   char *name;
   int type;
 } file_st;

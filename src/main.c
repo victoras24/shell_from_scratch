@@ -15,14 +15,14 @@ int main()
   while (1)
   {
     char input[1024];
-    int size = sizeof(input);
+    int input_size = sizeof(input);
     int is_exit = 0;
     int count = 0;
     int line_editor_res = 0;
 
     printf("$ ");
     enable_raw_mode();
-    line_editor_res = line_editor(input, &count, size);
+    line_editor_res = line_editor(input, &count, input_size);
     disable_raw_mode();
     if (line_editor_res == -1)
       break;
