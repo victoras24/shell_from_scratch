@@ -76,6 +76,22 @@ int suggestions_longest_prefix_len(suggestions sg)
   return char_i;
 }
 
+int suggestions_longest_prefix_len_test(file_st sg)
+{
+  int char_i = 0;
+  if (sg.count == 0)
+    return 0;
+  // because of qsort just compare first and last match, all the between have the same prefix
+  while (sg.buffer[0][char_i] != '\0' && sg.buffer[sg.count - 1][char_i] != '\0')
+  {
+    if (sg.buffer[0][char_i] == sg.buffer[sg.count - 1][char_i])
+      char_i++;
+    else
+      return char_i;
+  }
+  return char_i;
+}
+
 file_st get_file_completion(char *input)
 {
   file_st file_structure = {0};
@@ -134,6 +150,7 @@ file_st get_file_completion(char *input)
       file_structure.buffer[file_structure.count++] = strdup(entry->d_name);
     }
   }
+  qsort(file_structure.buffer, file_structure.count, sizeof(char *), compare_alphabetical);
   return file_structure;
 }
 

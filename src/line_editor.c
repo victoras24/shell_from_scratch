@@ -199,8 +199,18 @@ int line_editor(char *buff, int *count, int input_size)
           }
           else
           {
-            printf(BELL);
-            break;
+            int lon_pref = suggestions_longest_prefix_len_test(file_structure);
+            if (lon_pref == last_string.len)
+              printf(BELL);
+            else
+            {
+              int remainder = lon_pref - last_string.len;
+              for (int i = 0; i < remainder; i++, (last_string.len)++)
+              {
+                buff[last_string.len] = file_structure.buffer[0][last_string.len];
+                printf("%c", buff[last_string.len]);
+              }
+            }
           }
         }
         break;

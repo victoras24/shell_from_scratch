@@ -19,6 +19,7 @@ int dispatch(char **arguments);
 suggestions get_autocomplete_suggestions(char *input, int *input_len);
 void free_suggestions(suggestions *sg);
 int suggestions_longest_prefix_len(suggestions sg);
+int suggestions_longest_prefix_len_test(file_st sg);
 file_st get_file_completion(char *input);
 
 #endif // DISPATCH_H
