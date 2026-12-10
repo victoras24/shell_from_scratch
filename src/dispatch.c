@@ -15,8 +15,9 @@ static void builtin_echo(char **arguments);
 static void builtin_exit(char **arguments);
 static void builtin_pwd(char **arguments);
 static void builtin_cd(char **arguments);
+static void builtin_complete(char **arguments);
 
-#define BUILTIN_COMMAND_COUNT 5
+#define BUILTIN_COMMAND_COUNT 6
 #define SEPERATOR ":"
 
 struct builtin_command
@@ -32,7 +33,16 @@ static struct builtin_command builtin_commands[BUILTIN_COMMAND_COUNT] = {
     {"exit", builtin_exit, 1},
     {"pwd", builtin_pwd, 0},
     {"cd", builtin_cd, 0},
+    {"complete", builtin_complete, 0},
 };
+
+typedef struct
+{
+  char *cp;
+  char *cp_cmd;
+} cp_entry;
+
+static cp_entry *cp_buffer = NULL;
 
 static int compare_alphabetical(const void *a, const void *b)
 {
@@ -318,6 +328,27 @@ static void builtin_cd(char **arguments)
       if (chdir(path) == -1)
         printf("cd: %s: No such file or directory\n", path);
     }
+  }
+}
+
+static void builtin_complete(char **arguments)
+{
+  if (strcmp(arguments[1], "-p") == 0)
+  {
+    if (strcmp(arguments[2], cp_buffer->cp_cmd) == 0)
+    {
+      printf("complete -C '%s' %s\n", cp_buffer->cp, cp_buffer->cp_cmd);
+    }
+    else
+    {
+      printf("complete: %s: no completion specification\n", arguments[2]);
+    }
+  }
+  if (strcmp(arguments[1], "-C") == 0)
+  {
+    cp_buffer = malloc(sizeof(cp_entry));
+    cp_buffer->cp = strdup(arguments[2]);
+    cp_buffer->cp_cmd = strdup(arguments[3]);
   }
 }
 
