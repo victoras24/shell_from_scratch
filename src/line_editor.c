@@ -207,8 +207,9 @@ int line_editor(char *buff, int *count, int input_size)
               int remainder = lon_pref - last_string.len;
               for (int i = 0; i < remainder; i++, (last_string.len)++)
               {
-                buff[last_string.len] = file_structure.buffer[0][last_string.len];
-                printf("%c", buff[last_string.len]);
+                buff[*count] = file_structure.buffer[0][last_string.len];
+                printf("%c", buff[*count]);
+                (*count)++;
               }
             }
           }
