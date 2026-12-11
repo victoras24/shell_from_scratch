@@ -335,14 +335,7 @@ static void builtin_complete(char **arguments)
 {
   if (strcmp(arguments[1], "-p") == 0)
   {
-    if (strcmp(arguments[2], cp_buffer->cp_cmd) == 0)
-    {
-      printf("complete -C '%s' %s\n", cp_buffer->cp, cp_buffer->cp_cmd);
-    }
-    else
-    {
-      printf("complete: %s: no completion specification\n", arguments[2]);
-    }
+    printf("complete: %s: no completion specification\n", arguments[2]);
   }
   if (strcmp(arguments[1], "-C") == 0)
   {
