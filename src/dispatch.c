@@ -40,9 +40,10 @@ typedef struct
 {
   char *cp;
   char *cp_cmd;
+  int count;
 } cp_entry;
 
-static cp_entry *cp_buffer = NULL;
+static cp_entry *cp_buffer = {0};
 
 static int compare_alphabetical(const void *a, const void *b)
 {
@@ -333,15 +334,39 @@ static void builtin_cd(char **arguments)
 
 static void builtin_complete(char **arguments)
 {
-  if (strcmp(arguments[1], "-p") == 0)
+  if (strcmp(arguments[1], "-p") == 0 && cp_buffer != NULL)
+  {
+    int found = 0;
+    for (int i = 0; i < cp_buffer->count; i++)
+    {
+      if (strcmp(arguments[2], cp_buffer[i].cp_cmd) == 0)
+      {
+        printf("complete -C '%s' %s\n", cp_buffer[i].cp, cp_buffer[i].cp_cmd);
+        found = 1;
+        break;
+      }
+    }
+
+    if (found == 0)
+      printf("complete: %s: no completion specification\n", arguments[2]);
+  }
+
+  if (strcmp(arguments[1], "-p") == 0 && cp_buffer == NULL)
   {
     printf("complete: %s: no completion specification\n", arguments[2]);
+    return;
   }
+
   if (strcmp(arguments[1], "-C") == 0)
   {
-    cp_buffer = malloc(sizeof(cp_entry));
-    cp_buffer->cp = strdup(arguments[2]);
-    cp_buffer->cp_cmd = strdup(arguments[3]);
+    if (cp_buffer == NULL)
+    {
+      cp_buffer = malloc(1024);
+    }
+
+    cp_buffer[cp_buffer->count].cp = strdup(arguments[2]);
+    cp_buffer[cp_buffer->count].cp_cmd = strdup(arguments[3]);
+    (cp_buffer->count)++;
   }
 }
 
@@ -388,6 +413,21 @@ static void execute_path(char **arguments)
     printf("%s: command not found\n", command);
   }
   free(executable_path);
+}
+
+void free_cp_buffer()
+{
+  if (cp_buffer == NULL)
+    return;
+
+  for (int i = 0; i < cp_buffer->count; i++)
+  {
+    free(cp_buffer[i].cp);
+    free(cp_buffer[i].cp_cmd);
+  }
+
+  free(cp_buffer);
+  cp_buffer = NULL;
 }
 
 int dispatch(char **arguments)
