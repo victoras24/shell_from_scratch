@@ -45,7 +45,6 @@ int main()
     };
 
     free(arguments);
-    free_cp_buffer();
 
     if (is_exit == 1)
     {
