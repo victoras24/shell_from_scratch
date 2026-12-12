@@ -66,3 +66,5 @@ The line editor is the module that handles switches from canonical mode to non c
 <img width="937" height="466" alt="image" src="https://github.com/user-attachments/assets/356f5003-fc1f-4134-b972-e12dd0f094f5" />
 
 Here is the new state chart, much simpler, straight forward! Let's remove some code xD
+
+A quick note that I want to leave, for my future self. Going back and refactoring the same module multiple times is leading to burn out. Start a module, just make it work with the ugliest code ever, if it works, then come back, just make couple changes, extract function or variables that you are the code is repeating and move on. You will never do it perfect, move on and just by writing more code, thinking, learning new stuff, that's what is going to make you write better code. After multiple refactors of the same code, that's my thoughts. Maybe I'm wrong. For now I will have that in mind, starting a module the goal is to make it work and then do small changes. 
