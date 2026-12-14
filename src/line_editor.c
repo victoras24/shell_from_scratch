@@ -87,6 +87,13 @@ int line_editor(char *buff, int *count, int input_size)
     case TAB:
     {
       string_v2 last_string = get_last_string(buff, count);
+
+      if (last_string.name != NULL && strcmp(last_string.name, "") == 0)
+      {
+        char *cp_path = get_completer_path(buff);
+        printf("%s", cp_path);
+      }
+
       if (last_string.name == NULL)
       {
 

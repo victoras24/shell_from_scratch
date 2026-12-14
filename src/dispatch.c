@@ -20,6 +20,15 @@ static void builtin_complete(char **arguments);
 #define BUILTIN_COMMAND_COUNT 6
 #define SEPERATOR ":"
 
+typedef struct
+{
+  char *cp;
+  char *cp_cmd;
+} cp_entry;
+
+static cp_entry *cp_buffer = {0};
+static int cp_count = 0;
+
 struct builtin_command
 {
   const char *name;
@@ -35,15 +44,6 @@ static struct builtin_command builtin_commands[BUILTIN_COMMAND_COUNT] = {
     {"cd", builtin_cd, 0},
     {"complete", builtin_complete, 0},
 };
-
-typedef struct
-{
-  char *cp;
-  char *cp_cmd;
-  int count;
-} cp_entry;
-
-static cp_entry *cp_buffer = {0};
 
 static int compare_alphabetical(const void *a, const void *b)
 {
@@ -163,6 +163,23 @@ file_st get_file_completion(char *input)
   }
   qsort(file_structure.buffer, file_structure.count, sizeof(char *), compare_alphabetical);
   return file_structure;
+}
+
+char *get_completer_path(char *cmd)
+{
+  if (cp_buffer != NULL && cp_count != 0)
+  {
+
+    char *space_found = strchr(cmd, ' ');
+    int cp_len = space_found - cmd;
+    for (int i = 0; i < cp_count; i++)
+    {
+      if (strncmp(cp_buffer[i].cp_cmd, cmd, cp_len) == 0)
+        return cp_buffer[i].cp;
+    }
+  }
+
+  return NULL;
 }
 
 suggestions get_autocomplete_suggestions(char *input, int *input_len)
@@ -337,7 +354,7 @@ static void builtin_complete(char **arguments)
   if (strcmp(arguments[1], "-p") == 0 && cp_buffer != NULL)
   {
     int found = 0;
-    for (int i = 0; i < cp_buffer->count; i++)
+    for (int i = 0; i < cp_count; i++)
     {
       if (strcmp(arguments[2], cp_buffer[i].cp_cmd) == 0)
       {
@@ -364,9 +381,9 @@ static void builtin_complete(char **arguments)
       cp_buffer = malloc(1024);
     }
 
-    cp_buffer[cp_buffer->count].cp = strdup(arguments[2]);
-    cp_buffer[cp_buffer->count].cp_cmd = strdup(arguments[3]);
-    (cp_buffer->count)++;
+    cp_buffer[cp_count].cp = strdup(arguments[2]);
+    cp_buffer[cp_count].cp_cmd = strdup(arguments[3]);
+    (cp_count)++;
   }
 }
 
@@ -420,7 +437,7 @@ void free_cp_buffer()
   if (cp_buffer == NULL)
     return;
 
-  for (int i = 0; i < cp_buffer->count; i++)
+  for (int i = 0; i < cp_count; i++)
   {
     free(cp_buffer[i].cp);
     free(cp_buffer[i].cp_cmd);

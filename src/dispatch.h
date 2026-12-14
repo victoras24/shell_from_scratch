@@ -22,5 +22,6 @@ int suggestions_longest_prefix_len(suggestions sg);
 int suggestions_longest_prefix_len_test(file_st sg);
 file_st get_file_completion(char *input);
 void free_cp_buffer();
+char *get_completer_path(char *cmd);
 
 #endif // DISPATCH_H
