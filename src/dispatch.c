@@ -182,6 +182,59 @@ char *get_completer_path(char *cmd)
   return NULL;
 }
 
+char *get_completer_output(char *path, char *command)
+{
+  int pipefd[2];
+
+  if (pipe(pipefd) == -1)
+  {
+    perror("pipe failed");
+    exit(EXIT_FAILURE);
+  }
+
+  pid_t pid = fork();
+  int wait_pid_log_number = 0;
+  switch (pid)
+  {
+  case -1:
+  {
+    perror("fork");
+    break;
+  }
+  case 0:
+  {
+    close(pipefd[0]);
+    dup2(pipefd[1], STDOUT_FILENO);
+    close(pipefd[1]);
+
+    char *args[] = {path, NULL};
+    execv(path, args);
+    perror("execv failed");
+    exit(EXIT_FAILURE);
+
+    break;
+  }
+  default:
+  {
+    close(pipefd[1]);
+    char buffer[1024];
+    ssize_t bytes_read;
+
+    while ((bytes_read = read(pipefd[0], buffer, sizeof(buffer) - 1)) > 0)
+    {
+      buffer[bytes_read] = '\0';
+      return buffer;
+    }
+
+    close(pipefd[0]);
+    pid_t waited_pid = waitpid(pid, &wait_pid_log_number, 0);
+    if (waited_pid == -1)
+      perror("waitpid failed");
+    break;
+  }
+  }
+};
+
 suggestions get_autocomplete_suggestions(char *input, int *input_len)
 {
   suggestions sg = {0};
