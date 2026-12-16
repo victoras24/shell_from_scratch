@@ -91,7 +91,7 @@ int line_editor(char *buff, int *count, int input_size)
       if (last_string.name != NULL && strcmp(last_string.name, "") == 0)
       {
         char *cp_path = get_completer_path(buff);
-        printf("%s", cp_path);
+        char *output = get_completer_output(cp_path, buff);
       }
 
       if (last_string.name == NULL)
