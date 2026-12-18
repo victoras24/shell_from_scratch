@@ -79,3 +79,4 @@ pipe(pipefd);
 ```
 
 Now the pipe is created and a pair of file descriptor is allocated to the parent process. So now we can fork and then both processes will have the same file descriptor table. After forking you need to remeber that, if a file descriptor is not used, needs to be closed, otherwise the process will stay open waiting for someone to write. In our current module, we want to transfer information from the child process to the parent process. So the child process should close the read file descriptor and the parent process the write. As the child process only writes and the parent process only reads. Now we have a pipe that from one end the child process writes and form the other end the parent process reads. 
+Here is the step where we need to read the data, but i dont fully understand read and waitpid. So I will come back when I read more about those functions.
