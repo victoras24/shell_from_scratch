@@ -182,57 +182,57 @@ char *get_completer_path(char *cmd)
   return NULL;
 }
 
-char *get_completer_output(char *path, char *command)
+char *get_completer_output(char *path)
 {
-  int pipefd[2];
+  char *store_buff = malloc(1024);
+  int status = 0;
+  pid_t wait_pid = 0;
 
-  if (pipe(pipefd) == -1)
+  FILE *tmp = tmpfile();
+  if (!tmp)
   {
-    perror("pipe failed");
-    exit(EXIT_FAILURE);
+    perror("tmpfile");
+    return NULL;
   }
 
+  fflush(stdout);
   pid_t pid = fork();
-  int wait_pid_log_number = 0;
+  if (pid == -1)
+  {
+    perror("fork");
+    fclose(tmp);
+    return NULL;
+  }
+
   switch (pid)
   {
   case -1:
-  {
-    perror("fork");
+    perror("fork failed");
     break;
-  }
   case 0:
-  {
-    close(pipefd[0]);
-    dup2(pipefd[1], STDOUT_FILENO);
-    close(pipefd[1]);
-
-    char *args[] = {path, NULL};
-    execv(path, args);
-    perror("execv failed");
-    exit(EXIT_FAILURE);
-
-    break;
-  }
+    dup2(fileno(tmp), STDOUT_FILENO);
+    execl(path, "wow.py", NULL);
+    perror("execl failed");
   default:
-  {
-    close(pipefd[1]);
-    char buffer[1024];
-    ssize_t bytes_read;
-
-    while ((bytes_read = read(pipefd[0], buffer, sizeof(buffer) - 1)) > 0)
+    wait_pid = waitpid(pid, &status, 0);
+    if (wait_pid == -1)
     {
-      buffer[bytes_read] = '\0';
-      return buffer;
+      perror("waitpid");
+      break;
     }
 
-    close(pipefd[0]);
-    pid_t waited_pid = waitpid(pid, &wait_pid_log_number, 0);
-    if (waited_pid == -1)
-      perror("waitpid failed");
-    break;
+    if (fseek(tmp, 0L, SEEK_SET) != 0) // set file indicator at the beginning
+    {
+      perror("fseek");
+      break;
+    }
+
+    size_t bytes_read = fread(store_buff, 1, sizeof(store_buff) - 1, tmp);
+    store_buff[bytes_read] = '\0';
+    fclose(tmp);
+    return store_buff;
   }
-  }
+  return NULL;
 };
 
 suggestions get_autocomplete_suggestions(char *input, int *input_len)

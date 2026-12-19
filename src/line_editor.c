@@ -91,7 +91,13 @@ int line_editor(char *buff, int *count, int input_size)
       if (last_string.name != NULL && strcmp(last_string.name, "") == 0)
       {
         char *cp_path = get_completer_path(buff);
-        char *output = get_completer_output(cp_path, buff);
+        char *output = get_completer_output(cp_path);
+        for (size_t i = 0; i < strlen(output); i++, (*count)++)
+        {
+          buff[*count] = output[i];
+          printf("%c", buff[*count]);
+        }
+        break;
       }
 
       if (last_string.name == NULL)
@@ -156,11 +162,6 @@ int line_editor(char *buff, int *count, int input_size)
       else
       {
         file_st file_structure = get_file_completion(last_string.name);
-
-        // for (int i = 0; i < file_structure.count; i++)
-        // {
-        //   printf("\n|ITEM%d, %s|", i, file_structure.buffer[i]);
-        // }
 
         switch (file_structure.count)
         {
