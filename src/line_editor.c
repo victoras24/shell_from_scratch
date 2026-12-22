@@ -97,6 +97,8 @@ int line_editor(char *buff, int *count, int input_size)
           buff[*count] = output[i];
           printf("%c", buff[*count]);
         }
+        buff[(*count)++] = ' ';
+        printf("%c", ' ');
         break;
       }
 
