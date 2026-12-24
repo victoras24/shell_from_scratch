@@ -178,7 +178,6 @@ char *get_completer_path(char *cmd)
         return cp_buffer[i].cp;
     }
   }
-
   return NULL;
 }
 
@@ -226,6 +225,8 @@ char *get_completer_output(char *path)
     }
 
     size_t bytes_read = fread(store_buff, 1, sizeof(store_buff) - 1, tmp);
+    if (bytes_read == 0)
+      return NULL;
     if (store_buff[bytes_read - 1] == '\n')
       store_buff[bytes_read - 1] = '\0';
     fclose(tmp);

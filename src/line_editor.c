@@ -88,7 +88,7 @@ int line_editor(char *buff, int *count, int input_size)
     {
       string_v2 last_string = get_last_string(buff, count);
 
-      if (last_string.name != NULL && strcmp(last_string.name, "") == 0)
+      if (last_string.name != NULL)
       {
         char *cp_path = get_completer_path(buff);
         if (cp_path != NULL)
@@ -105,6 +105,15 @@ int line_editor(char *buff, int *count, int input_size)
             printf("%c", ' ');
             break;
           }
+          else
+          {
+            printf(BELL);
+            break;
+          }
+        }
+        else
+        {
+          printf(BELL);
         }
       }
 
