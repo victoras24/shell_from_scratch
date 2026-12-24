@@ -91,15 +91,21 @@ int line_editor(char *buff, int *count, int input_size)
       if (last_string.name != NULL && strcmp(last_string.name, "") == 0)
       {
         char *cp_path = get_completer_path(buff);
-        char *output = get_completer_output(cp_path);
-        for (size_t i = 0; i < strlen(output); i++, (*count)++)
+        if (cp_path != NULL)
         {
-          buff[*count] = output[i];
-          printf("%c", buff[*count]);
+          char *output = get_completer_output(cp_path);
+          if (output != NULL)
+          {
+            for (size_t i = 0; i < strlen(output); i++, (*count)++)
+            {
+              buff[*count] = output[i];
+              printf("%c", buff[*count]);
+            }
+            buff[(*count)++] = ' ';
+            printf("%c", ' ');
+            break;
+          }
         }
-        buff[(*count)++] = ' ';
-        printf("%c", ' ');
-        break;
       }
 
       if (last_string.name == NULL)

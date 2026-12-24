@@ -212,13 +212,11 @@ char *get_completer_output(char *path)
   case 0:
     dup2(fileno(tmp), STDOUT_FILENO);
     execl(path, "wow.py", NULL);
-    perror("execl failed");
   default:
     wait_pid = waitpid(pid, &status, 0);
     if (wait_pid == -1)
     {
-      perror("waitpid");
-      break;
+      return NULL;
     }
 
     if (fseek(tmp, 0L, SEEK_SET) != 0) // set file indicator at the beginning
