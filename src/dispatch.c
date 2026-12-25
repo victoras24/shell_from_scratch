@@ -181,11 +181,32 @@ char *get_completer_path(char *cmd)
   return NULL;
 }
 
-char *get_completer_output(char *path)
+int replace_spaces_with_null_terminators(char **string)
+{
+  int count = 0;
+  for (size_t i = 0; i < strlen(*string); i++)
+  {
+    if ((*string)[i] == ' ')
+    {
+      (*string)[i] = '\0';
+      count++;
+    }
+  }
+  return count;
+};
+
+char *get_completer_output(char *path, char *buff, char *last_string)
 {
   char *store_buff = malloc(1024);
   int status = 0;
   pid_t wait_pid = 0;
+  int space_count = replace_spaces_with_null_terminators(&buff);
+  char *argv2;
+
+  char *argv1 = buff;
+  if (space_count > 1)
+    argv2 = buff + sizeof(buff);
+  char *argv3 = last_string;
 
   FILE *tmp = tmpfile();
   if (!tmp)
@@ -210,11 +231,12 @@ char *get_completer_output(char *path)
     break;
   case 0:
     dup2(fileno(tmp), STDOUT_FILENO);
-    execl(path, "wow.py", NULL);
+    execl(path, argv1, argv3, argv2, NULL);
   default:
     wait_pid = waitpid(pid, &status, 0);
     if (wait_pid == -1)
     {
+      perror("waitpid failed");
       return NULL;
     }
 
@@ -227,10 +249,25 @@ char *get_completer_output(char *path)
     size_t bytes_read = fread(store_buff, 1, sizeof(store_buff) - 1, tmp);
     if (bytes_read == 0)
       return NULL;
-    if (store_buff[bytes_read - 1] == '\n')
-      store_buff[bytes_read - 1] = '\0';
-    fclose(tmp);
-    return store_buff;
+
+    if (strcmp(last_string, "") == 0)
+    {
+      if (store_buff[bytes_read - 1] == '\n')
+        store_buff[bytes_read - 1] = '\0';
+      fclose(tmp);
+      return store_buff;
+    }
+    else
+    {
+      if (strncmp(last_string, store_buff, strlen(last_string)) == 0)
+      {
+        for (size_t i = 0; i < strlen(last_string); i++)
+        {
+          store_buff[i] = '\0';
+        }
+        return store_buff;
+      }
+    }
   }
   return NULL;
 };

@@ -93,7 +93,7 @@ int line_editor(char *buff, int *count, int input_size)
         char *cp_path = get_completer_path(buff);
         if (cp_path != NULL)
         {
-          char *output = get_completer_output(cp_path);
+          char *output = get_completer_output(cp_path, buff, last_string.name);
           if (output != NULL)
           {
             for (size_t i = 0; i < strlen(output); i++, (*count)++)
